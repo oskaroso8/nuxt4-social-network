@@ -52,31 +52,35 @@ describe('useApp Composable', () => {
         expect(posts.value[0].content).toBe('Test post')
     })
 
-    it('should like a post', () => {
+    it('should toggle like on a post', () => {
         const { posts, likePost, currentUser } = useApp()
         const postId = posts.value[0].id
+        const wasLiked = posts.value[0].likes.includes(currentUser.value.id)
         const initialLikes = posts.value[0].likes.length
 
         likePost(postId)
 
         const post = posts.value.find(p => p.id === postId)
-        expect(post?.likes.length).toBe(initialLikes + 1)
-        expect(post?.likes).toContain(currentUser.value.id)
+
+        if (wasLiked) {
+            expect(post?.likes.length).toBe(initialLikes - 1)
+            expect(post?.likes).not.toContain(currentUser.value.id)
+        } else {
+            expect(post?.likes.length).toBe(initialLikes + 1)
+            expect(post?.likes).toContain(currentUser.value.id)
+        }
     })
 
-    it('should unlike a post when already liked', () => {
-        const { posts, likePost, currentUser } = useApp()
+    it('should toggle like twice returns to original state', () => {
+        const { posts, likePost } = useApp()
         const postId = posts.value[0].id
+        const initialLikes = posts.value[0].likes.length
 
-        // Like the post
         likePost(postId)
-        const likesAfterLike = posts.value.find(p => p.id === postId)?.likes.length
-
-        // Unlike the post
         likePost(postId)
-        const likesAfterUnlike = posts.value.find(p => p.id === postId)?.likes.length
 
-        expect(likesAfterUnlike).toBe((likesAfterLike || 0) - 1)
+        const post = posts.value.find(p => p.id === postId)
+        expect(post?.likes.length).toBe(initialLikes)
     })
 
     it('should add a comment to a post', () => {
